@@ -1,0 +1,5 @@
+model,validation_F1,test_F1,test_precision,test_recall
+Decision Tree,1.0,1.0,1.0,1.0
+Logistic Regression,0.955,0.982,0.964,1.0
+Random Forest,1.0,1.0,1.0,1.0
+Gradient Boosting,1.0,1.0,1.0,1.0
