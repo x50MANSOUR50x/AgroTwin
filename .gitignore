@@ -3,4 +3,5 @@ __pycache__/
 .ipynb_checkpoints/
 .venv/
 *.pdf
+*.MP4
 farms_results.xlsx
