@@ -1,0 +1,8 @@
+pandas
+numpy
+scikit-learn
+joblib
+openpyxl
+pillow
+gradio
+# لصحة النبات: torch و torchvision (انظر crop_health_model)
