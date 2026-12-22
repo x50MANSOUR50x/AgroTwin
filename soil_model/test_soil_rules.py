@@ -1,4 +1,5 @@
 import csv
+from pathlib import Path
 
 import pytest
 
@@ -44,7 +45,7 @@ def test_arabic_input():
 
 
 def test_examples_file():
-    with open("examples.csv", encoding="utf-8-sig") as f:
+    with open(Path(__file__).parent / "Data" / "examples.csv", encoding="utf-8-sig") as f:
         rows = list(csv.DictReader(f))
     assert len(rows) == 6
     for row in rows:

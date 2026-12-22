@@ -1,0 +1,11 @@
+# كل مكتبات المشروع. لتدريب صحة النبات على كارت NVIDIA ثبّت نسخة CUDA الأول (انظر crop_health_model)
+pandas
+numpy
+scikit-learn
+joblib
+openpyxl
+requests
+pillow
+gradio
+torch
+torchvision
