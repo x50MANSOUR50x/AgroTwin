@@ -1,0 +1,7 @@
+﻿zone_id,N,P,K,pH,soil_type,crop,season,expected
+A,35,12,180,7.9,sandy_loam,طماطم,winter,low medium medium
+B,55,18,420,8.1,clay,قمح,winter,medium high high
+C,28,8,160,7.7,loam,ذرة,summer,low low medium
+D,20,6,90,8.6,sandy,فول سوداني,summer,low low low
+E,95,22,380,7.2,clay_loam,بطاطس,winter,high high high
+F,35,12,180,15,loam,طماطم,winter,data_check
