@@ -1,0 +1,6 @@
+__pycache__/
+.pytest_cache/
+data/
+field_data.zip
+models_quick/
+test_photos/

@@ -1,0 +1,75 @@
+{
+  "chosen": "efficientnet_b0 (lab + field)",
+  "results": [
+    {
+      "model": "resnet18 (lab only)",
+      "selection_score": 0.6175,
+      "lab_val": {
+        "accuracy": 0.9932,
+        "f1_macro": 0.9909
+      },
+      "field_val": {
+        "accuracy": 0.25,
+        "f1_macro": 0.244
+      },
+      "lab_test": {
+        "accuracy": 0.9935,
+        "f1_macro": 0.9907
+      },
+      "field_test": {
+        "accuracy": 0.2839,
+        "f1_macro": 0.2671
+      }
+    },
+    {
+      "model": "resnet18 (lab + field)",
+      "selection_score": 0.8411,
+      "lab_val": {
+        "accuracy": 0.9921,
+        "f1_macro": 0.9889
+      },
+      "field_val": {
+        "accuracy": 0.7064,
+        "f1_macro": 0.6933
+      },
+      "lab_test": {
+        "accuracy": 0.9894,
+        "f1_macro": 0.9846
+      },
+      "field_test": {
+        "accuracy": 0.6271,
+        "f1_macro": 0.6388
+      }
+    },
+    {
+      "model": "efficientnet_b0 (lab + field)",
+      "selection_score": 0.8533,
+      "lab_val": {
+        "accuracy": 0.9932,
+        "f1_macro": 0.99
+      },
+      "field_val": {
+        "accuracy": 0.7267,
+        "f1_macro": 0.7166
+      },
+      "lab_test": {
+        "accuracy": 0.9918,
+        "f1_macro": 0.987
+      },
+      "field_test": {
+        "accuracy": 0.6695,
+        "f1_macro": 0.6613
+      }
+    }
+  ],
+  "epochs": 6,
+  "samples_per_epoch": 36000,
+  "sizes": {
+    "lab_train": 36202,
+    "lab_val": 7241,
+    "lab_test": 10862,
+    "field_train": 1949,
+    "field_val": 344,
+    "field_test": 236
+  }
+}

@@ -1,0 +1,7 @@
+# PyTorch للـGPU: python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+torch
+torchvision
+scikit-learn
+numpy
+pillow
+gradio

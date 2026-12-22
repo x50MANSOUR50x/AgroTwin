@@ -1,0 +1,51 @@
+{
+  "images": 204,
+  "skipped_unsupported_crops": 32,
+  "accuracy_all": 0.73,
+  "fair_images": 177,
+  "accuracy_fair": 0.689,
+  "mixed_images": 135,
+  "truth_in_top3": 0.949,
+  "healthy_or_sick_accuracy": 0.904,
+  "sure_share": 0.554,
+  "accuracy_when_sure": 0.867,
+  "accuracy_when_not_sure": 0.56,
+  "by_crop": {
+    "تفاح": {
+      "images": 29,
+      "accuracy": 0.828
+    },
+    "كرز": {
+      "images": 10,
+      "accuracy": 1.0
+    },
+    "ذرة": {
+      "images": 26,
+      "accuracy": 0.538
+    },
+    "عنب": {
+      "images": 20,
+      "accuracy": 0.95
+    },
+    "خوخ": {
+      "images": 9,
+      "accuracy": 1.0
+    },
+    "فلفل": {
+      "images": 17,
+      "accuracy": 0.824
+    },
+    "بطاطس": {
+      "images": 16,
+      "accuracy": 0.625
+    },
+    "فراولة": {
+      "images": 8,
+      "accuracy": 1.0
+    },
+    "طماطم": {
+      "images": 69,
+      "accuracy": 0.594
+    }
+  }
+}

@@ -1,0 +1,56 @@
+﻿المحصول,الصح,الموديل قال,الثقة,الحالة,الصورة
+ذرة,تبقع الأوراق الرمادي,لفحة الأوراق الشمالية,0.996,low_confidence,C:\Users\moham\Downloads\crop_health_model\data\field\test\Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot\4b1c0420c41f.jpg
+بطاطس,اللفحة المتأخرة,اللفحة المبكرة,0.995,low_confidence,C:\Users\moham\Downloads\crop_health_model\data\field\test\Potato___Late_blight\9daf4b47558a.jpg
+ذرة,تبقع الأوراق الرمادي,لفحة الأوراق الشمالية,0.983,low_confidence,C:\Users\moham\Downloads\crop_health_model\data\field\test\Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot\da2156bd9c18.jpg
+ذرة,لفحة الأوراق الشمالية,تبقع الأوراق الرمادي,0.968,low_confidence,C:\Users\moham\Downloads\crop_health_model\data\field\test\Corn_(maize)___Northern_Leaf_Blight\7bc26437a9e2.jpg
+بطاطس,اللفحة المبكرة,اللفحة المتأخرة,0.958,low_confidence,C:\Users\moham\Downloads\crop_health_model\data\field\test\Potato___Early_blight\acf69c10ae52.jpg
+طماطم,التبقع البكتيري,تبقع السبتوريا,0.957,ok,C:\Users\moham\Downloads\crop_health_model\data\field\test\Tomato___Bacterial_spot\bf1834a6b6a8.jpg
+تفاح,صدأ التفاح,سليم,0.955,ok,C:\Users\moham\Downloads\crop_health_model\data\field\test\Apple___Cedar_apple_rust\d4a393148d6a.jpg
+ذرة,لفحة الأوراق الشمالية,تبقع الأوراق الرمادي,0.953,low_confidence,C:\Users\moham\Downloads\crop_health_model\data\field\test\Corn_(maize)___Northern_Leaf_Blight\51ead958e6db.jpg
+ذرة,تبقع الأوراق الرمادي,لفحة الأوراق الشمالية,0.949,low_confidence,C:\Users\moham\Downloads\crop_health_model\data\field\test\Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot\aa5308bc7299.jpg
+ذرة,لفحة الأوراق الشمالية,تبقع الأوراق الرمادي,0.948,low_confidence,C:\Users\moham\Downloads\crop_health_model\data\field\test\Corn_(maize)___Northern_Leaf_Blight\d613160b22d8.jpg
+ذرة,لفحة الأوراق الشمالية,تبقع الأوراق الرمادي,0.946,low_confidence,C:\Users\moham\Downloads\crop_health_model\data\field\test\Corn_(maize)___Northern_Leaf_Blight\a8cd8686be99.jpg
+بطاطس,اللفحة المبكرة,اللفحة المتأخرة,0.905,low_confidence,C:\Users\moham\Downloads\crop_health_model\data\field\test\Potato___Early_blight\d1ca3aa53754.jpg
+طماطم,التبقع البكتيري,اللفحة المتأخرة,0.901,ok,C:\Users\moham\Downloads\crop_health_model\data\field\test\Tomato___Bacterial_spot\1dbe951b4eeb.jpg
+بطاطس,اللفحة المتأخرة,اللفحة المبكرة,0.897,low_confidence,C:\Users\moham\Downloads\crop_health_model\data\field\test\Potato___Late_blight\3afdcc9bb98e.jpg
+ذرة,الصدأ الشائع,لفحة الأوراق الشمالية,0.895,low_confidence,C:\Users\moham\Downloads\crop_health_model\data\field\test\Corn_(maize)___Common_rust_\66f5e4477150.jpg
+ذرة,لفحة الأوراق الشمالية,تبقع الأوراق الرمادي,0.881,low_confidence,C:\Users\moham\Downloads\crop_health_model\data\field\test\Corn_(maize)___Northern_Leaf_Blight\8843bc5e9e58.jpg
+بطاطس,اللفحة المبكرة,اللفحة المتأخرة,0.88,low_confidence,C:\Users\moham\Downloads\crop_health_model\data\field\test\Potato___Early_blight\1fb2d3588dc7.jpg
+تفاح,جرب التفاح,صدأ التفاح,0.868,ok,C:\Users\moham\Downloads\crop_health_model\data\field\test\Apple___Apple_scab\7059f156c5d6.jpg
+طماطم,التبقع البكتيري,تبقع السبتوريا,0.858,ok,C:\Users\moham\Downloads\crop_health_model\data\field\test\Tomato___Bacterial_spot\6506731a9061.jpg
+ذرة,لفحة الأوراق الشمالية,تبقع الأوراق الرمادي,0.839,low_confidence,C:\Users\moham\Downloads\crop_health_model\data\field\test\Corn_(maize)___Northern_Leaf_Blight\5fe123c732a2.jpg
+بطاطس,اللفحة المبكرة,اللفحة المتأخرة,0.833,low_confidence,C:\Users\moham\Downloads\crop_health_model\data\field\test\Potato___Early_blight\fcba7d849903.jpg
+طماطم,تبقع السبتوريا,التبقع البكتيري,0.802,ok,C:\Users\moham\Downloads\crop_health_model\data\field\test\Tomato___Septoria_leaf_spot\ddce44fb7c34.jpg
+طماطم,سليم,عفن الأوراق,0.792,ok,C:\Users\moham\Downloads\crop_health_model\data\field\test\Tomato___healthy\47b253be44e7.jpg
+طماطم,اللفحة المتأخرة,اللفحة المبكرة,0.759,ok,C:\Users\moham\Downloads\crop_health_model\data\field\test\Tomato___Late_blight\3751a78375ac.jpg
+فلفل,سليم,التبقع البكتيري,0.717,ok,"C:\Users\moham\Downloads\crop_health_model\data\field\test\Pepper,_bell___healthy\f9b28a2bdcce.jpg"
+طماطم,التبقع البكتيري,اللفحة المبكرة,0.69,ok,C:\Users\moham\Downloads\crop_health_model\data\field\test\Tomato___Bacterial_spot\568b0718584d.jpg
+طماطم,عفن الأوراق,التبقع البكتيري,0.666,low_confidence,C:\Users\moham\Downloads\crop_health_model\data\field\test\Tomato___Leaf_Mold\2a077ed05ac1.jpg
+فلفل,سليم,التبقع البكتيري,0.662,ok,"C:\Users\moham\Downloads\crop_health_model\data\field\test\Pepper,_bell___healthy\a3460ed95157.jpg"
+تفاح,صدأ التفاح,جرب التفاح,0.66,ok,C:\Users\moham\Downloads\crop_health_model\data\field\test\Apple___Cedar_apple_rust\6314ab069ae7.jpg
+عنب,العفن الأسود,سليم,0.657,ok,C:\Users\moham\Downloads\crop_health_model\data\field\test\Grape___Black_rot\e97ee0bafdd5.jpg
+ذرة,لفحة الأوراق الشمالية,الصدأ الشائع,0.648,ok,C:\Users\moham\Downloads\crop_health_model\data\field\test\Corn_(maize)___Northern_Leaf_Blight\9897f682a686.jpg
+فلفل,سليم,التبقع البكتيري,0.645,low_confidence,"C:\Users\moham\Downloads\crop_health_model\data\field\test\Pepper,_bell___healthy\af3d9ed0d24b.jpg"
+طماطم,فيروس الموزاييك,العنكبوت الأحمر,0.624,ok,C:\Users\moham\Downloads\crop_health_model\data\field\test\Tomato___Tomato_mosaic_virus\351c5697490c.jpg
+طماطم,سليم,فيروس الموزاييك,0.596,low_confidence,C:\Users\moham\Downloads\crop_health_model\data\field\test\Tomato___healthy\c1842dcfb178.jpg
+طماطم,اللفحة المبكرة,العنكبوت الأحمر,0.55,low_confidence,C:\Users\moham\Downloads\crop_health_model\data\field\test\Tomato___Early_blight\8699f6835211.jpg
+طماطم,تبقع السبتوريا,التبقع البكتيري,0.548,low_confidence,C:\Users\moham\Downloads\crop_health_model\data\field\test\Tomato___Septoria_leaf_spot\475a11c05f90.jpg
+طماطم,التبقع البكتيري,تبقع السبتوريا,0.516,low_confidence,C:\Users\moham\Downloads\crop_health_model\data\field\test\Tomato___Bacterial_spot\00d8e1dcd060.jpg
+طماطم,فيروس الموزاييك,تبقع السبتوريا,0.515,low_confidence,C:\Users\moham\Downloads\crop_health_model\data\field\test\Tomato___Tomato_mosaic_virus\3b65abb51ca9.jpg
+طماطم,اللفحة المبكرة,التبقع البكتيري,0.499,low_confidence,C:\Users\moham\Downloads\crop_health_model\data\field\test\Tomato___Early_blight\b6a8f394bffb.jpg
+ذرة,الصدأ الشائع,تبقع الأوراق الرمادي,0.496,low_confidence,C:\Users\moham\Downloads\crop_health_model\data\field\test\Corn_(maize)___Common_rust_\0c66d493a04e.jpg
+طماطم,اللفحة المبكرة,التبقع البكتيري,0.486,low_confidence,C:\Users\moham\Downloads\crop_health_model\data\field\test\Tomato___Early_blight\4318a79ea555.jpg
+طماطم,سليم,عفن الأوراق,0.482,low_confidence,C:\Users\moham\Downloads\crop_health_model\data\field\test\Tomato___healthy\d0b53c675c16.jpg
+طماطم,فيروس الموزاييك,اللفحة المتأخرة,0.482,low_confidence,C:\Users\moham\Downloads\crop_health_model\data\field\test\Tomato___Tomato_mosaic_virus\792cd4f2f70f.jpg
+تفاح,جرب التفاح,سليم,0.433,low_confidence,C:\Users\moham\Downloads\crop_health_model\data\field\test\Apple___Apple_scab\c5273fda00e8.jpg
+طماطم,التبقع البكتيري,عفن الأوراق,0.425,low_confidence,C:\Users\moham\Downloads\crop_health_model\data\field\test\Tomato___Bacterial_spot\8d32c9512944.jpg
+طماطم,تبقع السبتوريا,عفن الأوراق,0.409,low_confidence,C:\Users\moham\Downloads\crop_health_model\data\field\test\Tomato___Septoria_leaf_spot\2681b18b35b2.jpg
+طماطم,اللفحة المتأخرة,اللفحة المبكرة,0.398,low_confidence,C:\Users\moham\Downloads\crop_health_model\data\field\test\Tomato___Late_blight\24b2565dd983.jpg
+طماطم,فيروس الموزاييك,التبقع البكتيري,0.397,low_confidence,C:\Users\moham\Downloads\crop_health_model\data\field\test\Tomato___Tomato_mosaic_virus\2c1a43ddd142.jpg
+طماطم,سليم,فيروس الموزاييك,0.386,low_confidence,C:\Users\moham\Downloads\crop_health_model\data\field\test\Tomato___healthy\76348bc81976.jpg
+طماطم,فيروس الموزاييك,فيروس تجعد واصفرار الأوراق,0.382,low_confidence,C:\Users\moham\Downloads\crop_health_model\data\field\test\Tomato___Tomato_mosaic_virus\7828e1c2ffbe.jpg
+طماطم,فيروس الموزاييك,التبقع البكتيري,0.345,low_confidence,C:\Users\moham\Downloads\crop_health_model\data\field\test\Tomato___Tomato_mosaic_virus\61c23506d2ce.jpg
+طماطم,فيروس الموزاييك,التبقع البكتيري,0.341,low_confidence,C:\Users\moham\Downloads\crop_health_model\data\field\test\Tomato___Tomato_mosaic_virus\fefbe4bdb130.jpg
+طماطم,فيروس الموزاييك,سليم,0.313,low_confidence,C:\Users\moham\Downloads\crop_health_model\data\field\test\Tomato___Tomato_mosaic_virus\3eea01d5435a.jpg
+تفاح,جرب التفاح,رفض,,data_check,C:\Users\moham\Downloads\crop_health_model\data\field\test\Apple___Apple_scab\c93b5127dc3d.jpg
+طماطم,فيروس الموزاييك,رفض,,data_check,C:\Users\moham\Downloads\crop_health_model\data\field\test\Tomato___Tomato_mosaic_virus\5ef18b513d6f.jpg
