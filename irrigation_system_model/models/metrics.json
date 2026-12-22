@@ -1,0 +1,8 @@
+{
+  "cv_f1_macro": 0.797,
+  "test_f1_macro": 0.841,
+  "test_accuracy": 0.862,
+  "baseline_f1_macro": 0.236,
+  "baseline_accuracy": 0.547,
+  "test_rows": 600
+}
