@@ -2,9 +2,11 @@
 import html
 import tempfile
 from pathlib import Path
+from threading import Thread
 
 import gradio as gr
 
+import chatbot
 import models
 from farms_file import SUMMARY, run_file, summary_row, write_results, write_template
 from pipeline import CROPS, SYSTEMS, run
@@ -88,17 +90,60 @@ def analyse_file(path):
     """كل مزارع الملف: جدول ملخص، وتقرير لكل مزرعة، وملف نتايج للتحميل."""
     hide = gr.update(visible=False)
     if not path:
-        return "اختار ملف الأول.", "", hide, "", hide, []
+        return "اختار ملف الأول.", "", hide, "", hide, [], None
     try:
         done = run_file(path)
     except ValueError as e:
-        return f"**الملف ما اتقراش:** {e}", "", hide, "", hide, []
+        return f"**الملف ما اتقراش:** {e}", "", hide, "", hide, [], None
     names = [(f"{i['name']} (صف {i['row']})", n) for n, i in enumerate(done)]
     good = sum(i["result"]["status"] == "ok" for i in done)
     out = write_results(done, Path(tempfile.mkdtemp()) / "farms_results.xlsx")
-    pages = [page(i["result"]) for i in done]
+    results = [i["result"] for i in done]
     return (f"**اتشغلت {good} من {len(done)} مزرعة من غير مشاكل.**", farms_table(done),
-            gr.update(choices=names, value=0, visible=True), pages[0], gr.update(value=str(out), visible=True), pages)
+            gr.update(choices=names, value=0, visible=True), page(results[0]), gr.update(value=str(out), visible=True), results, results[0])
+
+
+def show_farm(n, results):
+    """تقرير المزرعة المختارة من الملف."""
+    if not results or n is None:
+        return "", None
+    return page(results[n]), results[n]
+
+
+def first_message(result):
+    """الشات بوت بيبدأ لوحده بشرح التقرير الجديد."""
+    yield [{"role": "assistant", "content": "بقرأ التقرير عشان أشرحهولك..."}]
+    for text in chatbot.explain(result):
+        yield [{"role": "assistant", "content": text}]
+
+
+def send(question, history, result):
+    question = (question or "").strip()[:chatbot.MAX_QUESTION]
+    if not question:
+        yield "", history
+        return
+    shown = [*history, {"role": "user", "content": question}]
+    yield "", [*shown, {"role": "assistant", "content": "بفكر..."}]
+    for text in chatbot.reply(result, question, history):
+        yield "", [*shown, {"role": "assistant", "content": text}]
+
+
+def chat_panel(result):
+    """شات بيشرح التقرير المعروض. بيبدأ من جديد مع كل تقرير."""
+    with gr.Group(visible=False) as panel:
+        chat = gr.Chatbot(label="اسأل عن التقرير", height=430, rtl=True, buttons=["copy"])
+        with gr.Row():
+            question = gr.Textbox(show_label=False, placeholder="اكتب سؤالك عن التقرير...", scale=6, max_length=chatbot.MAX_QUESTION)
+            ask = gr.Button("اسأل", variant="primary", scale=1, min_width=90)
+        with gr.Row():
+            examples = [gr.Button(e, size="sm") for e in chatbot.EXAMPLES]
+        gr.Markdown("الشات بوت بيشرح التقرير بس وممكن يغلط. الأرقام المعتمدة هي اللي في التقرير.")
+    sends = [gr.on([ask.click, question.submit], send, [question, chat, result], [question, chat], api_name=False,
+                   trigger_mode="once", concurrency_id="llm")]
+    sends += [b.click(send, [b, chat, result], [question, chat], api_name=False, trigger_mode="once", concurrency_id="llm")
+              for b in examples]
+    result.change(lambda r: gr.update(visible=bool(r)), [result], [panel], api_name=False)
+    result.change(first_message, [result], [chat], api_name=False, trigger_mode="always_last", concurrency_id="llm", cancels=sends)
 
 
 with gr.Blocks(title="AgroTwin") as demo:
@@ -133,6 +178,7 @@ with gr.Blocks(title="AgroTwin") as demo:
         out = gr.HTML()
         with gr.Accordion("تفاصيل النتايج (JSON)", open=False):
             js = gr.JSON(show_label=False)
+        chat_panel(js)
         btn.click(analyse, [crop, stage, area, region, date, soil, n, p, k, ph, water, system, days, sensor, soil_water, pump, image],
                   [out, js], api_name="plan")
     with gr.Tab("ملف Excel"):
@@ -141,14 +187,16 @@ with gr.Blocks(title="AgroTwin") as demo:
             gr.DownloadButton("نزّل ملف الأمثلة", value=str(write_template(Path(tempfile.mkdtemp()) / "farms_example.xlsx")))
             upload = gr.File(label="ملف المزارع (xlsx أو csv)", file_types=[".xlsx", ".csv"], type="filepath", height=140)
         file_btn = gr.Button("شغّل كل المزارع", variant="primary")
-        message, pages = gr.Markdown(), gr.State([])
+        message, results, chosen = gr.Markdown(), gr.State([]), gr.State(None)
         table = gr.HTML()
         download = gr.DownloadButton("نزّل النتايج كلها (Excel)", visible=False)
         choose = gr.Dropdown([], label="اعرض تقرير مزرعة", visible=False)
         file_out = gr.HTML()
-        file_btn.click(analyse_file, [upload], [message, table, choose, file_out, download, pages], api_name="plan_file")
-        choose.input(lambda n, saved: saved[n] if saved and n is not None else "", [choose, pages], [file_out], api_name=False)
+        file_btn.click(analyse_file, [upload], [message, table, choose, file_out, download, results, chosen], api_name="plan_file")
+        choose.input(show_farm, [choose, results], [file_out, chosen], api_name=False)
+        chat_panel(chosen)
 
 if __name__ == "__main__":
     models.get("weather").load()
+    Thread(target=chatbot.warm_up, daemon=True).start()
     demo.launch()

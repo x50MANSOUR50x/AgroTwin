@@ -193,7 +193,7 @@ def run(farm: dict) -> dict:
 
     failed = [s for s in STEPS if out[s]["status"] in ("error", "data_check")]
     result = {"farm_id": farm["farm_id"], "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-              "status": "partial" if failed else "ok", "crop": farm["crop"], "date": str(day.date()),
+              "status": "partial" if failed else "ok", "crop": farm["crop"], "area_feddan": float(farm["area_feddan"]), "date": str(day.date()),
               "irrigation_system": system, "results": out, "problems": [out[s]["explanation"] for s in failed]}
     result["report"] = report(farm, result)
     return result

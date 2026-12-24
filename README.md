@@ -12,7 +12,7 @@
 ![PyTorch](https://img.shields.io/badge/PyTorch-EfficientNet--B0-EE4C2C?logo=pytorch&logoColor=white)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-models-F7931E?logo=scikitlearn&logoColor=white)
 ![Gradio](https://img.shields.io/badge/Gradio-Arabic_UI-F97316)
-![Tests](https://img.shields.io/badge/tests-339-2A7049)
+![Tests](https://img.shields.io/badge/tests-361-2A7049)
 
 <img src="docs/demo.gif" alt="عرض سريع للواجهة: إدخال بيانات المزرعة ثم التقرير ثم ملف Excel" width="850">
 
@@ -70,6 +70,16 @@ python app.py
 
 ثم افتح `http://127.0.0.1:7860` في المتصفح.
 
+ولتشغيل الشات بوت، ثبّت [Ollama](https://ollama.com/download) ثم نزّل الموديل اللغوي مرة واحدة (حوالي 4.3 جيجابايت). ومن دونه يعمل كل شيء آخر، ويظهر شرح ثابت مكان ردود الشات:
+
+<div dir="ltr">
+
+```bash
+ollama pull gemma4:e2b-it-qat
+```
+
+</div>
+
 يمكن تشغيل كل نموذج وحده بالطريقة نفسها، لأن كل مجلد فيه `app.py` خاص به. ولتشغيل ملف مزارع كامل من سطر الأوامر:
 
 <div dir="ltr">
@@ -110,6 +120,12 @@ python farms_file.py farms_example.xlsx     # -> farms_results.xlsx
 <img src="docs/excel_tab.png" alt="تبويب ملف Excel ونتيجة ثماني مزارع" width="850">
 
 > المزارع الثماني في الملف أمثلة كتبها الفريق للتجربة، وليست قياسات من مزارع حقيقية.
+
+### 3. شات بوت يشرح التقرير
+
+بعد كل تقرير يشرحه الشات بالعربية البسيطة، ثم يسأل المستخدم إن كان هناك شيء غير واضح، ويجيب عن أسئلته. يعمل الموديل اللغوي على الجهاز نفسه، مجانًا ومن دون إنترنت.
+
+النماذج الستة هي التي تقرر، والموديل اللغوي يشرح فقط. تبسيط الأرقام محسوب بالكود، وإذا ذكر الرد رقمًا غير موجود في التقرير يظهر تنبيه تحته. التنبيه يراجع وجود الرقم، لا صحة الجملة كلها.
 
 <a id="link"></a>
 ## 🔗 كيف ترتبط النماذج؟
@@ -333,7 +349,7 @@ fertilizer (kg/feddan) = dose (kg/ha) x 0.42 / nutrient share in the product
 <a id="tests"></a>
 ## ✅ الاختبارات
 
-339 اختبارًا آليًا تتحقق من صحة الكود والربط. وهي لا تقيس دقة النماذج، فالدقة في الجداول السابقة.
+361 اختبارًا آليًا تتحقق من صحة الكود والربط. وهي لا تقيس دقة النماذج، فالدقة في الجداول السابقة.
 
 | المجلد | الاختبارات |
 |---|---|
@@ -343,7 +359,7 @@ fertilizer (kg/feddan) = dose (kg/ha) x 0.42 / nutrient share in the product
 | `fertilization_model` | 17 |
 | `smart_irrigation_model` | 108 |
 | `crop_health_model` | 17 (منها 2 تحتاجان إلى تنزيل الصور) |
-| `agrotwin` | 134 |
+| `agrotwin` | 156 |
 
 <div dir="ltr">
 
@@ -364,6 +380,7 @@ python -m pytest
 AgroTwin/
 ├── agrotwin/                  # integration + unified Arabic app
 │   ├── app.py                 # the interface
+│   ├── chatbot.py             # explains the report (local LLM through Ollama)
 │   ├── pipeline.py            # links the six models, writes the report
 │   ├── farms_file.py          # reads and writes Excel / CSV
 │   ├── farms_example.xlsx     # eight example farms
@@ -392,12 +409,13 @@ AgroTwin/
 - ملوحة المياه وتكلفة الري غير محسوبتين.
 - لا يدعم حساب الري الأرز، ولا يدعم فحص الأوراق القمح والقطن والأرز.
 
+- الشات بوت موديل لغوي صغير، وقد يخطئ في الصياغة أو الفهم. الأرقام المعتمدة هي أرقام التقرير.
+
 تفاصيل أكثر في ملف README داخل كل مجلد.
 
 <a id="next"></a>
 ## 🔭 العمل القادم
 
-- **نموذج لغوي (LLM)** يشرح النتائج بالعربية. النماذج هي التي تقرر، والنموذج اللغوي يشرح فقط ولا يغير أي رقم. وإذا تعطل، يبقى التقرير الثابت الحالي.
 - تجربة نموذج صحة النبات على صور يلتقطها الفريق من مزارع مصرية.
 - ربط الطقس بمصدر يومي محدّث.
 
