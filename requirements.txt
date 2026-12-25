@@ -6,6 +6,6 @@ joblib
 openpyxl
 requests
 pillow
-gradio
+gradio>=6
 torch
 torchvision

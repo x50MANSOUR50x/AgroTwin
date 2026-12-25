@@ -140,3 +140,55 @@ def test_page_functions(llm, result):
     assert steps[0][0] == "" and steps[-1][1] == [{"role": "user", "content": "سؤال"}, {"role": "assistant", "content": "تمام" + cb.MORE}]
     assert list(app.send(" ", [1], result)) == [("", [1])]
     assert app.show_farm(None, [result]) == ("", None) and app.show_farm(0, [result])[1] is result
+
+
+# ---------- مراجعة المعنى ----------
+SICK = {"healthy": False, "disease_ar": "تبقع السبتوريا"}
+
+
+def with_health(result, prediction):
+    return {**result, "results": {**result["results"], "health": {"status": "ok", "prediction": prediction}}}
+
+
+@pytest.mark.parametrize("text", [
+    "التقرير بيقول إن النهارده نروي 216 متر مكعب، وده معناه تشغيل الطلمبة حوالي 10 ساعات و45 دقيقة. الأرض محتاجة ري عشان الزرع عطشان.",
+    "النهارده اروي 216 متر مكعب، وبكرة 45 متر مكعب، وبعد بكرة 46 متر مكعب.",
+    "لو ما رويتش النهارده الزرع هيعطش أكتر.", "المتر المكعب يعني 1000 لتر.", "السماد مش كله النهارده، ده للموسم كله.",
+    "محتاج يوريا 273.9 كجم، وسوبر فوسفات 308 كجم، وسلفات بوتاسيوم 100.6 كجم.", "273.9 كجم يوريا و308 كجم سوبر فوسفات و100.6 كجم سلفات بوتاسيوم.",
+    "الري المناسب تنقيط، والتربة قلوية."])
+def test_right_answers_have_no_warning(result, text):
+    assert cb.contradictions(text, result) == [] and not cb.recommends_pesticide(text)
+
+
+@pytest.mark.parametrize("text, right", [
+    ("النهارده مش محتاج تروي خالص.", "216"), ("ماترويش النهارده.", "216"), ("بلاش ري النهارده.", "216"),
+    ("اروي النهارده 45 متر مكعب.", "216"), ("بكرة اروي ٢١٦ متر مكعب.", "45"), ("اروي 216 لتر النهارده.", "باللتر"),
+    ("يوريا 308 كجم وسوبر فوسفات 273.9 كجم.", "يوريا"), ("عندك لفحة متأخرة في الورق. دي اللفحة المتأخرة.", "مفيش مرض")])
+def test_wrong_answers_show_the_right_fact(llm, result, text, right):
+    llm.say(text)
+    final = last(cb.reply(result, "كام؟"))
+    assert "مخالفة للتقرير" in final and right in final.split("الصح:")[1]
+
+
+def test_dry_day_cannot_become_irrigation():
+    r = run({**EXAMPLE, "crop": "wheat", "days_since_irrigation": None, "soil_water_pct": 95})
+    assert cb.contradictions("لازم تروي النهارده.", r) and not cb.contradictions("النهارده مش محتاج تروي.", r)
+
+
+@pytest.mark.parametrize("question", ["أرش ايه", "ارش إيه؟", "أرش مبيد إيه؟", "إيه العلاج؟", "أعالجها بإيه؟"])
+def test_spraying_never_reaches_the_model(llm, result, question):
+    text = last(cb.reply(result, question))
+    assert not llm.seen and "مش بيقترح رش" in text and "مهندس زراعي" in text
+    assert "تبقع السبتوريا" in last(cb.reply(with_health(result, SICK), question))
+    assert "سليمة" in last(cb.reply(with_health(result, {"healthy": True, "disease_ar": "سليم"}), question))
+
+
+@pytest.mark.parametrize("question", ["الري بالرش أحسن؟", "ليه تنقيط مش رش؟", "أعمل إيه النهارده؟"])
+def test_sprinkler_questions_are_not_spraying(result, question):
+    assert cb.spraying(question, result) is None
+
+
+def test_pesticide_advice_is_replaced(llm, result):
+    llm.say("رش مبيد فطري بكرة الصبح.")
+    text = last(cb.reply(result, "أعمل إيه؟"))
+    assert "رش مبيد فطري" not in text and "مش بيقترح رش" in text

@@ -12,7 +12,7 @@
 ![PyTorch](https://img.shields.io/badge/PyTorch-EfficientNet--B0-EE4C2C?logo=pytorch&logoColor=white)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-models-F7931E?logo=scikitlearn&logoColor=white)
 ![Gradio](https://img.shields.io/badge/Gradio-Arabic_UI-F97316)
-![Tests](https://img.shields.io/badge/tests-361-2A7049)
+![Tests](https://img.shields.io/badge/tests-387-2A7049)
 
 <img src="docs/demo.gif" alt="عرض سريع للواجهة: إدخال بيانات المزرعة ثم التقرير ثم ملف Excel" width="850">
 
@@ -125,7 +125,7 @@ python farms_file.py farms_example.xlsx     # -> farms_results.xlsx
 
 بعد كل تقرير يشرحه الشات بالعربية البسيطة، ثم يسأل المستخدم إن كان هناك شيء غير واضح، ويجيب عن أسئلته. يعمل الموديل اللغوي على الجهاز نفسه، مجانًا ومن دون إنترنت.
 
-النماذج الستة هي التي تقرر، والموديل اللغوي يشرح فقط. تبسيط الأرقام محسوب بالكود، وإذا ذكر الرد رقمًا غير موجود في التقرير يظهر تنبيه تحته. التنبيه يراجع وجود الرقم، لا صحة الجملة كلها.
+النماذج الستة هي التي تقرر، والموديل اللغوي يشرح فقط. تبسيط الأرقام محسوب بالكود، وإذا ذكر الرد رقمًا غير موجود في التقرير أو خالف قرار الري أو كميات الري والسماد يظهر تنبيه تحته. وأسئلة الرش والمبيدات لها رد ثابت يوجه إلى مهندس زراعي. هذه المراجعة تمسك أنواعًا محددة من الأخطاء، ولا تضمن صحة كل جملة.
 
 <a id="link"></a>
 ## 🔗 كيف ترتبط النماذج؟
@@ -349,7 +349,7 @@ fertilizer (kg/feddan) = dose (kg/ha) x 0.42 / nutrient share in the product
 <a id="tests"></a>
 ## ✅ الاختبارات
 
-361 اختبارًا آليًا تتحقق من صحة الكود والربط. وهي لا تقيس دقة النماذج، فالدقة في الجداول السابقة.
+387 اختبارًا آليًا تتحقق من صحة الكود والربط. وهي لا تقيس دقة النماذج، فالدقة في الجداول السابقة.
 
 | المجلد | الاختبارات |
 |---|---|
@@ -359,7 +359,7 @@ fertilizer (kg/feddan) = dose (kg/ha) x 0.42 / nutrient share in the product
 | `fertilization_model` | 17 |
 | `smart_irrigation_model` | 108 |
 | `crop_health_model` | 17 (منها 2 تحتاجان إلى تنزيل الصور) |
-| `agrotwin` | 156 |
+| `agrotwin` | 182 |
 
 <div dir="ltr">
 

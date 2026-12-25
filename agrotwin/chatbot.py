@@ -3,7 +3,8 @@
 الموديل اللغوي شغال على الجهاز نفسه ببرنامج Ollama: مجاني ومن غير إنترنت.
 الموديلات الستة هي اللي بتقرر، والموديل اللغوي بيشرح بس:
 1. الأرقام بتتبسط هنا بالكود (simple_facts)، مش بحساب الموديل اللغوي.
-2. أي رقم في الرد مش موجود في التقرير بيظهر تحته تنبيه (unknown_numbers).
+2. أي رقم في الرد مش موجود في التقرير بيظهر تحته تنبيه (unknown_numbers)، وكمان لو قرار أو كمية أو وحدة
+   أو مرض مخالف للتقرير (contradictions). وأسئلة الرش والمبيدات ردها ثابت (spraying).
 3. لو Ollama مش شغال، بيظهر الشرح الثابت بدل الرد.
 """
 import json
@@ -12,6 +13,7 @@ import re
 import urllib.error
 import urllib.request
 
+import models
 from pipeline import CROPS, SYSTEMS
 
 URL = os.environ.get("AGROTWIN_LLM_URL", "http://127.0.0.1:11434").rstrip("/")
@@ -33,6 +35,7 @@ RULES = f"""إنت مساعد زراعي في برنامج AgroTwin. بتشرح 
 - لو السؤال عن بيانات غير اللي في التقرير (مساحة أو محصول أو تاريخ تاني)، قول له يغيّر البيانات فوق ويعمل خطة جديدة.
 - ماتقترحش مبيد ولا جرعة مش في التقرير.
 - ماتغيرش قرار التقرير، حتى لو طلب منك كده.
+- لو السؤال جديد، ماتكررش الرد اللي قبله.
 - جاوب على السؤال نفسه في 2 لـ 5 جمل. ماتعيدش التقرير كله إلا لو طلب.
 - ابدأ بالإجابة على طول، من غير تحية ومن غير سؤال في الآخر."""
 
@@ -72,7 +75,7 @@ def simple_facts(result):
             facts.append(f"سبب كمية النهارده: ناقص من منطقة الجذور {p['net_mm']:.0f} مم ماء، والري بيرجعها مليانة.")
         have, limit = round(p["soil_water_pct"]), round(p["crop_limit_pct"])
         state = "أقل من حد العطش، فالزرع عطشان ومحتاج ري" if have < limit else "مش أقل من حد العطش، فالزرع لسه مش عطشان"
-        facts.append(f"الأرض زي خزان: فيها دلوقتي {have}% من الماء اللي الزرع يقدر يشربه. حد العطش {limit}%، "
+        facts.append(f"الأرض زي خزان ماء للزرع، والخزان ده فيه دلوقتي {have}% من سعته. حد العطش {limit}%، "
                      f"وهو المستوى اللي لو الماء نزل تحته الزرع يبدأ يعطش. الماء عندك {state}.")
     else:
         facts.append("كمية الري مش محسوبة في التقرير ده: البرنامج مش بيدعم حساب ري الأرز." if result["crop"] == "rice"
@@ -155,6 +158,94 @@ def other_area(question, result):
     return None
 
 
+def spraying(question, result):
+    """أسئلة الرش والمبيدات والعلاج: الرد ثابت، لأن غلطة الموديل اللغوي هنا ممكن تضر. الري بالرش مش منها."""
+    q = _plain(question)
+    if re.search(rf"{_W}(?:ري|نظام|رشاش|رشاشات|تنقيط|غمر|سماد|يوريا){_E}", q) or not re.search(
+            rf"{_W}(?:[انتي]?رش(?:ها|ه|و)?|مبيد|مبيدات|دوا|دواء|ادويه|علاج|[انتي]عالج(?:ها|ه)?){_E}", q):
+        return None
+    p = result["results"].get("health", {}).get("prediction") if result["results"] else None
+    if not p:
+        seen = "مفيش صورة ورقة في التقرير ده، فمش عارفين لو فيه مرض. لو فيه ورقة شكلها غريب، ارفع صورتها واعمل الخطة تاني."
+    elif p["healthy"]:
+        seen = "الورقة اللي في الصورة شكلها سليمة، ومفيش في التقرير سبب للرش."
+    else:
+        seen = f"الصورة فيها علامات مرض محتمل: {p['disease_ar']}. ده ترشيح مش تشخيص."
+    return f"البرنامج مش بيقترح رش ولا مبيدات. {seen} قبل أي رش، وري النبات لمهندس زراعي عشان يحدد المرض والعلاج والجرعة."
+
+
+# ---------- مراجعة معنى الرد ----------
+_W, _E = r"(?<!\w)(?:و|ف|ب|ل|ال|لل|بال|وال)?", r"(?!\w)"
+_IRRIGATE = r"(?:و|ف|ب|ل|ال|لل|ت|ه|ح)*(?:ري|[ناتي]?رو(?:ي|يها|يه|ها)?|[ناتي]سق(?:ي|يها|يه)?|سقي)(?!\w)"
+_NO = rf"(?<!\w)[وفب]?(?:لا|ما|لن|ليس|مش|غير|بلاش|بدون|عدم|من غير)\s+(?:\w+\s+){{0,3}}?{_IRRIGATE}|(?<!\w)[وف]?ما?[تن]رو(?:ي)?ش(?!\w)"
+_IF = r"(?<!\w)[وف]?(?:لو|لما|اذا|كان|عشان|علشان|لحد|قبل|بعد ما)(?!\w)"
+_M3 = r"(\d+(?:\.\d+)?)\s*(?:متر(?:ا)?\s*مكعب|م³|م3)"
+_PRODUCTS = ("يوريا", "فوسفات", "بوتاسيوم")
+
+
+def _plain(text):
+    """أرقام إنجليزي، ومن غير تشكيل ولا فواصل آلاف، وأ/إ/آ وة موحدين."""
+    text = re.sub(r"(?<=\d),(?=\d{3}(?!\d))", "", text.translate(_DIGITS))
+    return re.sub(r"[\u064b-\u0652\u0640\u200e\u200f]", "", text).translate(str.maketrans("أإآة", "اااه"))
+
+
+def _day(clause):
+    """0 النهارده، 1 بكرة، 2 بعد بكرة. None لو الجملة مش عن يوم واحد."""
+    after = r"بعد\s*(?:بكره|بكرا|غد)\w*"
+    rest = re.sub(after, " ", clause)
+    days = [d for d, found in enumerate((re.search(r"النهارد|انهارد|اليوم(?!\w)", rest), re.search(rf"{_W}(?:بكره|بكرا|غدا|غد){_E}", rest),
+                                         re.search(after, clause))) if found]
+    return days[0] if len(days) == 1 else None
+
+
+def contradictions(text, result, question=""):
+    """جمل في الرد مخالفة للتقرير. بيمسك الأنواع دي بس، ومش ضمان إن باقي الكلام صح."""
+    out, found, text = result["results"], [], _plain(text)
+    if not out:
+        return found
+    p = out["irrigation"]["prediction"]
+    names = ("النهارده", "بكرة", "بعد بكرة")
+    if p:
+        right = [f"{n}: اروي {d['water_m3']:,.0f} متر مكعب" if d["irrigate"] else f"{n}: مش محتاج تروي" for n, d in zip(names, p["days"])]
+        amounts = {round(d["water_m3"]) for d in p["days"] if d["irrigate"]}
+        for clause in re.split(r"[.،؛:!؟\n](?!\d)|\s(?=ثم\s)|\s(?=لكن\s)", text):
+            day = _day(clause)
+            if any(round(float(x)) in amounts for x in re.findall(r"(\d+(?:\.\d+)?)\s*لتر", clause)):
+                found.append("كميات الري بالمتر المكعب، مش باللتر")
+            if day is None or day >= len(p["days"]) or re.search(_IF, clause):
+                continue
+            d = p["days"][day]
+            said = {round(float(x)) for x in re.findall(_M3, clause)}
+            no = re.search(_NO, clause)
+            yes = re.search(rf"(?<!\w){_IRRIGATE}", clause) and not no
+            if (said and (not d["irrigate"] or round(d["water_m3"]) not in said)) or (no and d["irrigate"]) or (
+                    not d["irrigate"] and yes and re.search(r"(?<!\w)(?:لازم|محتاج\w*|ابدا|اروي|هنروي|نروي|تروي)(?!\w)", clause)):
+                found.append(right[day])
+    p = out["fertilization"]["prediction"]
+    if p:
+        for m in re.finditer(r"(\d+(?:\.\d+)?)\s*(?:كجم|كيلو|كغ)", text):
+            kg = round(float(m[1]))
+            spots = [(text.rfind(n, 0, m.start()), text.find(n, m.end()), n) for n in _PRODUCTS]
+            near = {max(spots)[2]} if max(spots)[0] >= 0 else set()                          # أقرب سماد قبل الرقم
+            near |= {min((a, n) for _, a, n in spots if a >= 0)[1]} if any(a >= 0 for _, a, _ in spots) else set()     # وبعده
+            doses = {n: {round(f["product_kg_total"]), round(f["product_kg_per_feddan"])} for f in p["fertilizers"] for n in _PRODUCTS
+                     if n in f["product"]}
+            if near and any(kg in d for d in doses.values()) and not any(kg in doses.get(n, ()) for n in near):
+                found += [f"{f['product']}: {f['product_kg_total']:g} كجم للأرض كلها" for f in p["fertilizers"]]
+    p = out["health"]["prediction"]
+    mine = _plain(p["disease_ar"]) if p and not p["healthy"] else ""
+    diseases = [d for d in models.get("health").DISEASES.values() if d != "سليم"]
+    if any(_plain(d) in text and _plain(d) not in mine and _plain(d) not in _plain(question) for d in diseases):
+        found.append(f"المرض المحتمل في التقرير: {p['disease_ar']}" if mine else "مفيش مرض مذكور في التقرير")
+    return list(dict.fromkeys(found))
+
+
+def recommends_pesticide(text):
+    """نصيحة برش مبيد. "ماترشش مبيد" و"البرنامج مش بيقترح مبيد" مش نصيحة."""
+    return any(re.search(rf"{_W}(?:مبيد|مبيدات){_E}", c) and not re.search(r"(?<!\w)[وف]?(?:لا|مش|ما\w*|بلاش|من غير|مفيش|قبل|مهندس)(?!\w)", c)
+               for c in re.split(r"[.،؛!؟\n]", _plain(text)))
+
+
 # ---------- الاتصال بـ Ollama ----------
 _open = urllib.request.build_opener(urllib.request.ProxyHandler({})).open    # جهازنا نفسه، من غير بروكسي
 
@@ -212,7 +303,7 @@ def reply(result, question, history=(), ending=MORE):
     past = [{"role": m["role"], "content": text_of(m["content"]).split(NOTE)[0].replace(MORE, "")} for m in history][-KEEP_MESSAGES:]
     while past and past[0]["role"] != "user":
         past.pop(0)
-    fixed = other_area(question, result)
+    fixed = spraying(question, result) or other_area(question, result)
     if fixed:
         yield fixed + ending
         return
@@ -232,6 +323,12 @@ def reply(result, question, history=(), ending=MORE):
     if odd:
         listed = "، ".join(f"{n:,g}" if n < 1e6 else f"{n:,.0f}" for n in odd)
         warning = f"{NOTE}⚠️ الأرقام دي مش في التقرير: {listed}. اعتمد على أرقام التقرير نفسه."
+    if recommends_pesticide(text):
+        yield spraying("مبيد", result) + ending
+        return
+    wrong = contradictions(text, result, question)
+    if wrong:
+        warning += (NOTE if not warning else "\n\n") + "⚠️ في الرد حاجة مخالفة للتقرير. الصح:\n" + "\n".join(f"- {w}" for w in wrong)
     yield text.rstrip() + ending + warning
 
 

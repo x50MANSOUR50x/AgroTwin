@@ -4,5 +4,5 @@ scikit-learn
 joblib
 openpyxl
 pillow
-gradio
+gradio>=6
 # لصحة النبات: torch و torchvision (انظر crop_health_model)
