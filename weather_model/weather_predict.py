@@ -9,6 +9,7 @@ import joblib
 import numpy as np
 import pandas as pd
 
+import live_weather
 import weather_features as wf
 
 HERE = Path(__file__).resolve().parent
@@ -21,10 +22,27 @@ ZONES = {"zone_delta_01": "الدلتا (طنطا)", "zone_giza_01": "الجيز
 
 
 @lru_cache(maxsize=1)
-def load(data_dir=HERE / "data", model_path=HERE / "models" / "weather_model.joblib"):
+def load(data_dir=HERE / "data", model_path=HERE / "models" / "weather_model.joblib", live_dir=HERE / "live"):
     if not Path(model_path).exists():
         raise SystemExit("الموديل لسه ما اتدربش. شغّل download_data.py وبعده train_model.py")
-    return joblib.load(model_path), wf.load_data(str(data_dir))
+    df = wf.load_data(str(data_dir))
+    df["filled"] = False
+    if any(Path(live_dir).glob("*.csv")):
+        live = wf.load_data(str(live_dir))
+        last = df.groupby("zone_id")["timestamp"].max()
+        live = live[live["timestamp"] > live["zone_id"].map(last)]         # بيانات data/ هي الأساس
+        df = pd.concat([df, live], ignore_index=True).sort_values(["zone_id", "timestamp"]).reset_index(drop=True)
+        df["filled"] = df["filled"].astype(bool)
+    return joblib.load(model_path), df
+
+
+def refresh(force=False):
+    """يحدث الطقس من الإنترنت لو محتاج، ويرجع حالة التحديث."""
+    before = live_weather.status()
+    s = live_weather.update(force)
+    if s != before:
+        load.cache_clear()
+    return {**s, "today": str(live_weather.today().date())}
 
 
 def _result(zone, status, prediction, explanation, warnings):
@@ -89,6 +107,8 @@ def forecast(bundle, df, zone, date=None):
                      f"{d['temperature_max_c']:g})، الرطوبة {d['humidity_pct']:g}%، "
                      f"الرياح {d['wind_speed_m_s']:g} م/ث، {rain}.")
     warnings = ["تنبيه المطر ليوم واحد فقط، وهو ضعيف. لا تلغِ الري بناءً عليه وحده."]
+    if "filled" in hist and hist["filled"].any():
+        warnings.append(f"آخر {int(hist['filled'].sum())} يوم من الطقس مكملين من Open-Meteo بعد معايرتهم، لأن بيانات NASA بتتأخر.")
     return _result(zone, "ok", {"based_on": str(date.date()), "horizon_days": len(daily), "daily": daily},
                    "\n".join(lines), warnings)
 

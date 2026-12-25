@@ -9,3 +9,4 @@ pillow
 gradio>=6
 torch
 torchvision
+tzdata

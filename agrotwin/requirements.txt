@@ -6,3 +6,5 @@ openpyxl
 pillow
 gradio>=6
 # لصحة النبات: torch و torchvision (انظر crop_health_model)
+requests
+tzdata

@@ -1,6 +1,7 @@
 """الواجهة الموحدة: بيانات المزرعة مرة واحدة، وكل الموديلات مع بعض."""
 import html
 import tempfile
+from datetime import date as date_type, timedelta
 from pathlib import Path
 from threading import Thread
 
@@ -11,6 +12,8 @@ import models
 from farms_file import SUMMARY, run_file, summary_row, write_results, write_template
 from pipeline import CROPS, SYSTEMS, run
 
+BASE_END = "2025-12-31"  # آخر يوم في بيانات weather_model/data
+LRM = "\u200e"          # يمنع ظهور التاريخ معكوس
 REGIONS = {ar: k for k, ar in models.get("weather").ZONES.items()}
 SOILS = {ar: k for k, ar in models.get("soil").SOIL_TYPES.items()}
 STAGES = {ar: k for k, ar in models.get("irrigation").STAGES.items()}
@@ -110,6 +113,33 @@ def show_farm(n, results):
     return page(results[n]), results[n]
 
 
+def weather_text(status, date):
+    """السطر اللي فوق: طقس النهارده، ولا تاريخ مكتوب يدوي، ولا تاريخ مالوش بيانات."""
+    if not status:
+        return "بنحدث الطقس..."
+    last, now = status["last_day"] or BASE_END, status["today"]
+    newest = date_type.fromisoformat(last) + timedelta(days=1)          # الخطة محتاجة الطقس لحد اليوم اللي قبلها
+    try:
+        day = date_type.fromisoformat((date or "").strip())
+    except ValueError:
+        return "✏️ اكتب التاريخ كامل بالشكل 2025-07-15."
+    if day > newest:
+        why = "" if status["last_day"] else " الطقس ما اتحدثش: " + next(iter(status["failed"].values()), "سبب غير معروف") + "."
+        return f"⚠️ مفيش بيانات طقس كفاية لتاريخ {LRM}{day}. آخر تاريخ ينفع {LRM}{newest}.{why}"
+    if str(day) == now:
+        return f"✅ الطقس متحدث لحد امبارح ({LRM}{last})، والخطة من النهارده."
+    back = "" if str(newest) < now else " دوس «طقس النهارده» عشان ترجع."
+    return f"✏️ **تاريخ يدوي:** الخطة على طقس يوم {LRM}{day}، مش طقس النهارده.{back}"
+
+
+def update_weather(date):
+    """يحدث الطقس، ويحط تاريخ النهارده لو البيانات وصلت لحد امبارح."""
+    s = models.get("weather").refresh()
+    ready = s["last_day"] and date_type.fromisoformat(s["last_day"]) >= date_type.fromisoformat(s["today"]) - timedelta(days=1)
+    date = s["today"] if ready else date
+    return weather_text(s, date), date, s
+
+
 def first_message(result):
     """الشات بوت بيبدأ لوحده بشرح التقرير الجديد."""
     yield [{"role": "assistant", "content": "بقرأ التقرير عشان أشرحهولك..."}]
@@ -152,12 +182,16 @@ with gr.Blocks(title="AgroTwin") as demo:
             ".gradio-container .icon-wrap{right:auto !important;left:10px !important}</style>"
             "<h1>AgroTwin: خطة المزرعة</h1><p>اكتب بيانات الأرض مرة واحدة، وكل الموديلات هتشتغل عليها.</p>")
     with gr.Tab("مزرعة واحدة"):
+        with gr.Row(equal_height=True):
+            weather_note = gr.Markdown("بنحدث الطقس...")
+            weather_btn = gr.Button("طقس النهارده", size="sm", scale=0, min_width=130)
+        weather_state = gr.State(None)
         with gr.Row():
             crop = gr.Dropdown(list(CROP_CODES), value="طماطم", label="المحصول")
             stage = gr.Dropdown(list(STAGES), value="إزهار وإثمار", label="مرحلة النمو")
             area = gr.Number(1, label="المساحة (فدان)")
             region = gr.Dropdown(list(REGIONS), value="الفيوم", label="المنطقة")
-            date = gr.Textbox("2025-07-15", label="تاريخ النهارده")
+            date = gr.Textbox("2025-07-15", label="تاريخ الخطة")
         with gr.Row():
             soil = gr.Dropdown(list(SOILS), value="لومية رملية", label="نوع التربة")
             n = gr.Number(35, label="N (ppm)")
@@ -195,6 +229,10 @@ with gr.Blocks(title="AgroTwin") as demo:
         file_btn.click(analyse_file, [upload], [message, table, choose, file_out, download, results, chosen], api_name="plan_file")
         choose.input(show_farm, [choose, results], [file_out, chosen], api_name=False)
         chat_panel(chosen)
+
+    weather_btn.click(update_weather, [date], [weather_note, date, weather_state], api_name=False)
+    demo.load(update_weather, [date], [weather_note, date, weather_state], api_name=False)
+    date.change(weather_text, [weather_state, date], [weather_note], api_name=False, show_progress="hidden", trigger_mode="always_last")
 
 if __name__ == "__main__":
     models.get("weather").load()
