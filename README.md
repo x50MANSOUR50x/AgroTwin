@@ -12,7 +12,7 @@
 ![PyTorch](https://img.shields.io/badge/PyTorch-EfficientNet--B0-EE4C2C?logo=pytorch&logoColor=white)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-models-F7931E?logo=scikitlearn&logoColor=white)
 ![Gradio](https://img.shields.io/badge/Gradio-Arabic_UI-F97316)
-![Tests](https://img.shields.io/badge/tests-405-2A7049)
+![Tests](https://img.shields.io/badge/tests-406-2A7049)
 
 <img src="docs/demo.gif" alt="عرض سريع للواجهة: إدخال بيانات المزرعة ثم التقرير ثم ملف Excel" width="850">
 
@@ -351,7 +351,7 @@ fertilizer (kg/feddan) = dose (kg/ha) x 0.42 / nutrient share in the product
 <a id="tests"></a>
 ## ✅ الاختبارات
 
-405 اختبارًا آليًا تتحقق من صحة الكود والربط. وهي لا تقيس دقة النماذج، فالدقة في الجداول السابقة.
+406 اختبارًا آليًا تتحقق من صحة الكود والربط. وهي لا تقيس دقة النماذج، فالدقة في الجداول السابقة.
 
 | المجلد | الاختبارات |
 |---|---|
@@ -361,7 +361,7 @@ fertilizer (kg/feddan) = dose (kg/ha) x 0.42 / nutrient share in the product
 | `fertilization_model` | 17 |
 | `smart_irrigation_model` | 108 |
 | `crop_health_model` | 17 (منها 2 تحتاجان إلى تنزيل الصور) |
-| `agrotwin` | 193 |
+| `agrotwin` | 194 |
 
 <div dir="ltr">
 

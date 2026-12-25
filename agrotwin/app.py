@@ -141,10 +141,13 @@ def update_weather(date):
 
 
 def first_message(result):
-    """الشات بوت بيبدأ لوحده بشرح التقرير الجديد."""
-    yield [{"role": "assistant", "content": "بقرأ التقرير عشان أشرحهولك..."}]
+    """الشات بوت بيبدأ لوحده بشرح التقرير الجديد. الأسئلة مقفولة لحد ما يخلص، عشان السؤال ما يمسحش الشرح."""
+    buttons = 2 + len(chatbot.EXAMPLES)                 # خانة السؤال، وزرار اسأل، والأمثلة
+    text = "بقرأ التقرير عشان أشرحهولك... أول مرة بعد فتح الجهاز ممكن تاخد دقيقتين."
+    yield [{"role": "assistant", "content": text}], *[gr.update(interactive=False)] * buttons
     for text in chatbot.explain(result):
-        yield [{"role": "assistant", "content": text}]
+        yield [{"role": "assistant", "content": text}], *[gr.skip()] * buttons
+    yield [{"role": "assistant", "content": text}], *[gr.update(interactive=True)] * buttons
 
 
 def send(question, history, result):
@@ -173,7 +176,7 @@ def chat_panel(result):
     sends += [b.click(send, [b, chat, result], [question, chat], api_name=False, trigger_mode="once", concurrency_id="llm")
               for b in examples]
     result.change(lambda r: gr.update(visible=bool(r)), [result], [panel], api_name=False)
-    result.change(first_message, [result], [chat], api_name=False, trigger_mode="always_last", concurrency_id="llm", cancels=sends)
+    result.change(first_message, [result], [chat, question, ask, *examples], api_name=False, trigger_mode="always_last", concurrency_id="llm", cancels=sends)
 
 
 with gr.Blocks(title="AgroTwin") as demo:

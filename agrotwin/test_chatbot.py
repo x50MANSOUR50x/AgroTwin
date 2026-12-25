@@ -192,3 +192,14 @@ def test_pesticide_advice_is_replaced(llm, result):
     llm.say("رش مبيد فطري بكرة الصبح.")
     text = last(cb.reply(result, "أعمل إيه؟"))
     assert "رش مبيد فطري" not in text and "مش بيقترح رش" in text
+
+
+def test_questions_wait_for_the_first_explanation(llm, result):
+    """السؤال قبل ما الشرح يخلص كان بيمسحه."""
+    import app
+    llm.say("اروي ", "216 متر")
+    steps = list(app.first_message(result))
+    assert all(len(s) == 3 + len(cb.EXAMPLES) for s in steps)
+    assert [u["interactive"] for u in steps[0][1:]] == [False] * (len(steps[0]) - 1)
+    assert not any("interactive" in u for s in steps[1:-1] for u in s[1:])
+    assert all(u["interactive"] for u in steps[-1][1:]) and cb.ASK in steps[-1][0][0]["content"]
